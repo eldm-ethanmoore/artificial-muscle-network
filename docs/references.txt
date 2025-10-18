@@ -1,0 +1,5 @@
+# Requests: HTTP for Humans™
+# FastAPI
+# Scikit-learn
+
+These projects exemplify excellent documentation: concise, friendly, and actionable. Use a similar tone and structure for AMN docs and README.
