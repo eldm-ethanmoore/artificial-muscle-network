@@ -1,7 +1,7 @@
 from setuptools import setup, find_packages
 
 setup(
-    name="amn",
+    name="artificial-muscle-network",
     version="0.1.0",
     description="Artificial Muscle Network: physics-inspired optimization for scheduling, routing, and allocation",
     long_description=open("README.md", encoding="utf-8").read(),

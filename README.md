@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/eldm-ethanmoore/artificial-muscle-network/actions/workflows/ci.yml/badge.svg)](https://github.com/eldm-ethanmoore/artificial-muscle-network/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-latest-brightgreen.svg)](https://eldm-ethanmoore.github.io/artificial-muscle-network/)
-[![PyPI](https://img.shields.io/pypi/v/amn.svg)](https://pypi.org/project/amn/)
+[![PyPI](https://img.shields.io/pypi/v/artificial-muscle-network.svg)](https://pypi.org/project/artificial-muscle-network/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A zero-dependency, physics-inspired optimization library for scheduling, routing, and allocation problems.
@@ -49,7 +49,7 @@ print(f"Converged: {solution.converged}")
 AMN targets Python 3.9+. No external dependencies.
 
 ```
-python -m pip install amn  # once published
+python -m pip install artificial-muscle-network  # once published
 ```
 
 For now, clone this repo and install locally:

@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "amn"
+name = "artificial-muscle-network"
 version = "0.1.0"
 description = "Artificial Muscle Network: physics-inspired optimization for scheduling, routing, and allocation"
 readme = "README.md"
