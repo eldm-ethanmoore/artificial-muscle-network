@@ -1,73 +1,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, List, Optional, Protocol, Sequence, Tuple
+from typing import Any, List, Optional, Protocol, Tuple
 
-import math
 import random
 
-Matrix = List[List[float]]
-
-
-def zeros_like(y: Matrix) -> Matrix:
-    return [[0.0 for _ in row] for row in y]
-
-
-def shape_of(y: Matrix) -> Tuple[int, int]:
-    return (len(y), len(y[0]) if y else 0)
-
-
-def clip_matrix(y: Matrix, low: float, high: float) -> Matrix:
-    return [[min(max(val, low), high) for val in row] for row in y]
-
-
-def copy_matrix(y: Matrix) -> Matrix:
-    return [row[:] for row in y]
-
-
-def add_inplace(a: Matrix, b: Matrix) -> None:
-    for i in range(len(a)):
-        for j in range(len(a[0])):
-            a[i][j] += b[i][j]
-
-
-def scale_inplace(a: Matrix, s: float) -> None:
-    for i in range(len(a)):
-        for j in range(len(a[0])):
-            a[i][j] *= s
-
-
-def argmax_index(row: Sequence[float]) -> int:
-    if not row:
-        return -1
-    m = row[0]
-    idx = 0
-    for i, v in enumerate(row):
-        if v > m:
-            m = v
-            idx = i
-    return idx
+from .utils import (
+    Matrix,
+    zeros_like,
+    shape_of,
+    clip_matrix,
+    copy_matrix,
+    argmax_index,
+)
+from .objectives import Objective
 
 
 class ConstraintProtocol(Protocol):
     def project(self, y: Matrix) -> Matrix:  # pragma: no cover - interface only
         ...
-
-
-class Objective:
-    """Base class for differentiable objectives.
-
-    Subclasses must implement evaluate() and gradient().
-    """
-
-    def __init__(self, weight: float = 1.0) -> None:
-        self.weight: float = float(weight)
-
-    def evaluate(self, y: Matrix) -> float:  # pragma: no cover - abstract
-        raise NotImplementedError
-
-    def gradient(self, y: Matrix) -> Matrix:  # pragma: no cover - abstract
-        raise NotImplementedError
 
 
 @dataclass

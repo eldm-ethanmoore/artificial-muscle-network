@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Set, Tuple
 import random
 
-from ..core.optimizer import AMNOptimizer, Objective, Solution, Matrix
+from ..core.optimizer import AMNOptimizer, Solution
+from ..core.utils import Matrix
+from ..core.objectives import Objective, CoverageObjective, SparsityObjective, FairnessObjective
 from ..core.constraints import BoundsConstraint, MaskConstraint, CapacityConstraint, RowOneHotConstraint
 
 
@@ -27,7 +29,7 @@ class Task:
 
 
 @dataclass(frozen=True)
-class Constraint:
+class ConstraintSpec:
     """Scheduling constraint specification.
 
     Acts as a factory for constraint types; interpreted by Scheduler.
@@ -37,96 +39,20 @@ class Constraint:
     params: Dict[str, float]
 
     @staticmethod
-    def no_overlap() -> "Constraint":
-        return Constraint(kind="no_overlap", params={})
+    def no_overlap() -> "ConstraintSpec":
+        return ConstraintSpec(kind="no_overlap", params={})
 
     @staticmethod
-    def skill_match() -> "Constraint":
-        return Constraint(kind="skill_match", params={})
+    def skill_match() -> "ConstraintSpec":
+        return ConstraintSpec(kind="skill_match", params={})
 
     @staticmethod
-    def capacity(max_hours: float) -> "Constraint":
-        return Constraint(kind="capacity", params={"max_hours": float(max_hours)})
+    def capacity(max_hours: float) -> "ConstraintSpec":
+        return ConstraintSpec(kind="capacity", params={"max_hours": float(max_hours)})
 
 
-class CoverageObjective(Objective):
-    """Encourage each task row to sum to 1 (exactly one resource).
-
-    Energy: sum_i (sum_j y[i][j] - 1)^2
-    dE/dy[i][j] = 2 * (sum_j y[i][j] - 1)
-    """
-
-    def evaluate(self, y: Matrix) -> float:
-        e = 0.0
-        for row in y:
-            s = sum(row)
-            d = s - 1.0
-            e += d * d
-        return e
-
-    def gradient(self, y: Matrix) -> Matrix:
-        g: Matrix = [[0.0 for _ in row] for row in y]
-        for i, row in enumerate(y):
-            d = sum(row) - 1.0
-            val = 2.0 * d
-            for j in range(len(row)):
-                g[i][j] = val
-        return g
-
-
-class SparsityObjective(Objective):
-    """Push variables toward 0 or 1.
-
-    Energy: sum y*(1-y); gradient: (1 - 2y)
-    """
-
-    def evaluate(self, y: Matrix) -> float:
-        return sum(val * (1.0 - val) for row in y for val in row)
-
-    def gradient(self, y: Matrix) -> Matrix:
-        return [[1.0 - 2.0 * v for v in row] for row in y]
-
-
-class FairnessObjective(Objective):
-    """Balance workload across resources based on task durations.
-
-    Energy: sum_j (load_j - mean_load)^2 where load_j = sum_i y[i][j]*dur[i]
-    Gradient: dE/dy[i][j] = 2*(load_j - mean)*dur[i]
-    """
-
-    def __init__(self, durations: Sequence[float], weight: float = 1.0) -> None:
-        super().__init__(weight=weight)
-        self._dur = [float(d) for d in durations]
-
-    def _loads(self, y: Matrix) -> List[float]:
-        n = len(y)
-        m = len(y[0]) if n else 0
-        loads = [0.0 for _ in range(m)]
-        for j in range(m):
-            s = 0.0
-            for i in range(n):
-                s += y[i][j] * self._dur[i]
-            loads[j] = s
-        return loads
-
-    def evaluate(self, y: Matrix) -> float:
-        loads = self._loads(y)
-        if not loads:
-            return 0.0
-        mean = sum(loads) / len(loads)
-        return sum((l - mean) * (l - mean) for l in loads)
-
-    def gradient(self, y: Matrix) -> Matrix:
-        n = len(y)
-        m = len(y[0]) if n else 0
-        loads = self._loads(y)
-        mean = sum(loads) / m if m else 0.0
-        g: Matrix = [[0.0 for _ in range(m)] for _ in range(n)]
-        for i in range(n):
-            di = self._dur[i]
-            for j in range(m):
-                g[i][j] = 2.0 * (loads[j] - mean) * di
-        return g
+# Backward compatibility alias
+Constraint = ConstraintSpec
 
 
 class Scheduler:
@@ -135,7 +61,7 @@ class Scheduler:
     Example:
         resources = [Resource("A", 40, {"welding"}), Resource("B", 35, {"painting"})]
         tasks = [Task("Job1", 4, {"welding"}), Task("Job2", 3, {"painting"})]
-        constraints = [Constraint.no_overlap(), Constraint.skill_match(), Constraint.capacity(40)]
+        constraints = [ConstraintSpec.no_overlap(), ConstraintSpec.skill_match(), ConstraintSpec.capacity(40)]
         scheduler = Scheduler(resources, tasks, constraints)
         solution = scheduler.optimize(max_iterations=300)
     """
@@ -144,7 +70,7 @@ class Scheduler:
         self,
         resources: List[Resource],
         tasks: List[Task],
-        constraints: List[Constraint],
+        constraints: List[ConstraintSpec],
         *,
         coverage_weight: float = 2.0,
         fairness_weight: float = 1.0,

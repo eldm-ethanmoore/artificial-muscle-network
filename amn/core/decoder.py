@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import List, Tuple
 
-Matrix = List[List[float]]
+from .utils import Matrix
 
 
 def argmax_decode(y: Matrix) -> List[Tuple[int, int]]:

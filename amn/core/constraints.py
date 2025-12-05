@@ -1,21 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Sequence, Tuple
+from typing import Sequence
 
-Matrix = List[List[float]]
-
-
-def copy_matrix(y: Matrix) -> Matrix:
-    return [row[:] for row in y]
-
-
-def shape_of(y: Matrix) -> Tuple[int, int]:
-    return (len(y), len(y[0]) if y else 0)
-
-
-def clip_matrix(y: Matrix, low: float, high: float) -> Matrix:
-    return [[min(max(val, low), high) for val in row] for row in y]
+from .utils import Matrix, copy_matrix, shape_of, clip_matrix
 
 
 class Constraint:

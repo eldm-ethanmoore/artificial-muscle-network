@@ -1,6 +1,7 @@
 import unittest
 
-from amn.core.optimizer import AMNOptimizer, Objective
+from amn.core.optimizer import AMNOptimizer
+from amn.core.objectives import Objective
 from amn.core.constraints import BoundsConstraint
 
 
